@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Real-Time Quantitative Risk Engine"
+version: 0.1.0
+date-released: 2026-12-27
+authors:
+  - family-names: Khubaib
+    given-names: Ahmed
+    affiliation: "Georgia State University"
+abstract: >-
+  Streaming quantitative risk engine in Python: seeded synthetic tick
+  and order-book simulation, O(1) online estimators (VWAP/TWAP, EWMA
+  volatility, realized and bipower variation), a Kalman filter dynamic
+  hedge ratio benchmarked against rolling OLS, intraday VaR/ES with
+  Kupiec backtesting, Almgren-Chriss optimal execution cross-validated
+  against numerical optimization, and an end-to-end latency benchmark.
+keywords:
+  - quantitative risk
+  - Kalman filter
+  - value at risk
+  - expected shortfall
+  - optimal execution
+  - market microstructure
+  - streaming statistics

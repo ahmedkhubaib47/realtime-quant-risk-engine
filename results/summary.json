@@ -1,0 +1,213 @@
+{
+  "seed": 20261227,
+  "data": "seeded synthetic; no market data",
+  "ticks_and_book": {
+    "n_ticks": 50000,
+    "first_price": 100.0091239801013,
+    "last_price": 98.53872939377815,
+    "vwap": 99.07011649668812,
+    "twap": 98.98101012020383,
+    "mean_spread_bps": 5.018353707192214,
+    "open_close_volume_ratio": 2.213403178231283,
+    "realized_volatility_session": 0.01512609622889324,
+    "bipower_volatility_session": 0.01396341830578051,
+    "jump_share_of_variance": 0.14782305784228225,
+    "book_best_bid": 98.51,
+    "book_best_ask": 98.56,
+    "book_spread_bps": 5.074081591231698,
+    "book_microprice": 98.5434938985228,
+    "book_depth_weighted_mid": 98.53560087261681,
+    "book_imbalance": 0.0008938832843825821,
+    "walk_the_book_buy_2000_slippage_bps": 4.137406129490041
+  },
+  "kalman": {
+    "selected_slope_process_noise": 3e-09,
+    "selection_grid": [
+      1e-11,
+      3e-11,
+      1e-10,
+      3e-10,
+      1e-09,
+      3e-09,
+      1e-08,
+      3e-08,
+      1e-07
+    ],
+    "selection_loglikelihoods": [
+      12381.40168717831,
+      12590.772018435773,
+      12723.386168435381,
+      12770.957430887815,
+      12786.569008316143,
+      12787.867104302448,
+      12783.612320207774,
+      12776.84180261338,
+      12766.46873864813
+    ],
+    "evaluation_start": 2000,
+    "kalman_rmse": 0.028395538905310425,
+    "rolling_ols_50_rmse": 0.03762340828978232,
+    "rolling_ols_100_rmse": 0.05070358710825695,
+    "rolling_ols_250_rmse": 0.11720061471869939,
+    "rolling_ols_500_rmse": 0.22162252837447516,
+    "true_beta_min": 0.5500113494671757,
+    "true_beta_max": 1.6999886505328243
+  },
+  "risk": {
+    "parametric": {
+      "n_obs": 19500,
+      "exceedances": 361,
+      "expected_exceedances": 195.00000000000017,
+      "exceedance_rate": 0.018512820512820514,
+      "lr_statistic": 114.0957158617448,
+      "p_value": 1.2416782993386225e-26
+    },
+    "fhs": {
+      "n_obs": 19500,
+      "exceedances": 205,
+      "expected_exceedances": 195.00000000000017,
+      "exceedance_rate": 0.010512820512820513,
+      "lr_statistic": 0.5094533354372288,
+      "p_value": 0.4753755987812328
+    },
+    "final_volatility": 0.000712987686409686,
+    "final_parametric_var": 0.0016586573884964707,
+    "final_parametric_es": 0.0019002649207505511,
+    "final_fhs_var": 0.0019310724481045474,
+    "final_fhs_es": 0.0025366524601888023,
+    "n_returns": 20000,
+    "warmup": 500
+  },
+  "execution": {
+    "frontier": [
+      {
+        "risk_aversion": 0.0,
+        "kappa_per_day": 0.0,
+        "expected_shortfall_bps": 14.467948717948719,
+        "shortfall_std_bps": 114.35916599577673,
+        "first_interval_pct": 1.2820512820512755
+      },
+      {
+        "risk_aversion": 1e-07,
+        "kappa_per_day": 1.4164853928534535,
+        "expected_shortfall_bps": 15.099249889597688,
+        "shortfall_std_bps": 101.56882604577078,
+        "first_interval_pct": 2.0266887280190944
+      },
+      {
+        "risk_aversion": 3e-07,
+        "kappa_per_day": 2.453424668601343,
+        "expected_shortfall_bps": 17.809836905140596,
+        "shortfall_std_bps": 86.13451946814844,
+        "first_interval_pct": 3.14334246075704
+      },
+      {
+        "risk_aversion": 1e-06,
+        "kappa_per_day": 4.479320113775306,
+        "expected_shortfall_bps": 26.87590106917999,
+        "shortfall_std_bps": 64.84071210398446,
+        "first_interval_pct": 5.582413975610468
+      },
+      {
+        "risk_aversion": 3e-06,
+        "kappa_per_day": 7.758410020424035,
+        "expected_shortfall_bps": 43.13610094671341,
+        "shortfall_std_bps": 48.26924174928859,
+        "first_interval_pct": 9.468002595483057
+      },
+      {
+        "risk_aversion": 1e-05,
+        "kappa_per_day": 14.164853928534535,
+        "expected_shortfall_bps": 74.90388866740787,
+        "shortfall_std_bps": 34.220206418885155,
+        "first_interval_pct": 16.60657289265194
+      },
+      {
+        "risk_aversion": 3e-05,
+        "kappa_per_day": 24.534246686013425,
+        "expected_shortfall_bps": 125.7797855423169,
+        "shortfall_std_bps": 24.196797729894353,
+        "first_interval_pct": 26.98765314779241
+      }
+    ],
+    "cross_checks": {
+      "lambda_1e-07": {
+        "max_abs_trade_difference_shares": 0.18203245451149996,
+        "closed_form_objective": 101286.81550877854,
+        "numeric_objective": 101286.81550676716
+      },
+      "lambda_1e-06": {
+        "max_abs_trade_difference_shares": 7.433666174671089,
+        "closed_form_objective": 239487.4539996948,
+        "numeric_objective": 239487.45193287142
+      },
+      "lambda_1e-05": {
+        "max_abs_trade_difference_shares": 207.35725866179564,
+        "closed_form_objective": 667275.0751748167,
+        "numeric_objective": 667274.4172016662
+      }
+    },
+    "schedules": {
+      "twap": {
+        "schedule": "twap",
+        "simulated_mean_shortfall_bps": 14.69165351060719,
+        "simulated_std_shortfall_bps": 111.72441719095251,
+        "analytic_mean_shortfall_bps": 14.467948717948719,
+        "analytic_std_shortfall_bps": 114.35916599577673
+      },
+      "vwap": {
+        "schedule": "vwap",
+        "simulated_mean_shortfall_bps": 15.611563507286723,
+        "simulated_std_shortfall_bps": 107.9652739916028,
+        "analytic_mean_shortfall_bps": 15.432027951367159,
+        "analytic_std_shortfall_bps": 110.64980707118364
+      },
+      "almgren_chriss_lambda_1e-07": {
+        "schedule": "almgren_chriss_lambda_1e-07",
+        "simulated_mean_shortfall_bps": 15.164758800089832,
+        "simulated_std_shortfall_bps": 99.27155980055369,
+        "analytic_mean_shortfall_bps": 15.099249889597688,
+        "analytic_std_shortfall_bps": 101.56882604577078
+      },
+      "almgren_chriss_lambda_1e-06": {
+        "schedule": "almgren_chriss_lambda_1e-06",
+        "simulated_mean_shortfall_bps": 26.51389171722745,
+        "simulated_std_shortfall_bps": 63.77672091595377,
+        "analytic_mean_shortfall_bps": 26.87590106917999,
+        "analytic_std_shortfall_bps": 64.84071210398446
+      },
+      "almgren_chriss_lambda_1e-05": {
+        "schedule": "almgren_chriss_lambda_1e-05",
+        "simulated_mean_shortfall_bps": 74.54208591223612,
+        "simulated_std_shortfall_bps": 34.062678456793904,
+        "analytic_mean_shortfall_bps": 74.90388866740787,
+        "analytic_std_shortfall_bps": 34.220206418885155
+      }
+    },
+    "params": {
+      "shares": 1000000.0,
+      "horizon_days": 1.0,
+      "intervals": 78,
+      "volatility": 1.0,
+      "eta": 5e-08,
+      "gamma": 2.5e-08,
+      "epsilon": 0.01,
+      "initial_price": 50.0
+    }
+  },
+  "benchmark": {
+    "n_ticks": 200000,
+    "wall_seconds": 7.844920610999907,
+    "ticks_per_second": 25494.20318155497,
+    "latency_us_p50": 32.85,
+    "latency_us_p95": 47.792,
+    "latency_us_p99": 146.189,
+    "latency_us_mean": 38.900993425,
+    "final_vwap": 99.56577921309793,
+    "final_twap": 99.66050627753178,
+    "final_ewma_volatility": 4.047245489543653e-05,
+    "realized_volatility": 0.020980828910157765,
+    "bipower_volatility": 0.013899460461840556,
+    "final_kalman_beta": 1.0554364938625052
+  }
+}
