@@ -10,6 +10,29 @@ readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Ahmed Khubaib" }]
 license = { text = "MIT" }
+keywords = [
+    "quantitative risk",
+    "Kalman filter",
+    "value at risk",
+    "expected shortfall",
+    "optimal execution",
+    "market microstructure",
+    "streaming statistics",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
@@ -19,8 +42,16 @@ dependencies = [
 figures = ["matplotlib>=3.7"]
 test = ["pytest>=7"]
 
+[project.urls]
+Homepage = "https://github.com/ahmedkhubaib47/realtime-quant-risk-engine"
+Repository = "https://github.com/ahmedkhubaib47/realtime-quant-risk-engine"
+Issues = "https://github.com/ahmedkhubaib47/realtime-quant-risk-engine/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+realtime_quant_risk_engine = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

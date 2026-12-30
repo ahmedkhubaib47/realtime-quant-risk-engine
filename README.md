@@ -2,13 +2,41 @@
 
 Ahmed Khubaib — MS in Quantitative Risk Analysis and Management, Georgia State University (expected May 2027); BSc (Hons) Management Science, LUMS.
 
-A streaming quantitative risk engine in Python: a seeded synthetic tick
-and order-book simulator feeds O(1)-per-tick estimators (incremental
-VWAP/TWAP, EWMA volatility, realized and bipower variation), a Kalman
-filter dynamic hedge ratio benchmarked against rolling OLS, intraday
-Value-at-Risk / Expected Shortfall with a Kupiec backtest, and
-Almgren–Chriss optimal execution cross-validated against numerical
-optimization — with an end-to-end latency benchmark of the full stack.
+A streaming quantitative risk engine in Python: O(1)-per-tick estimators
+(incremental VWAP/TWAP, EWMA volatility, realized and bipower variation),
+a Kalman filter dynamic hedge ratio benchmarked against rolling OLS,
+intraday Value-at-Risk / Expected Shortfall with a Kupiec backtest, and
+Almgren–Chriss optimal execution cross-checked against numerical
+optimization, plus a latency benchmark.
+
+> **Synthetic data only.** Every series is seeded synthetic data generated
+> in this repository — no market, employer, client, or third-party data,
+> and no paid APIs or services are required.
+
+## Quickstart
+
+```bash
+pip install -e ".[figures,test]"
+python scripts/run_all.py     # regenerates results/ and figures/
+python -m pytest tests -q     # 45 tests
+```
+
+Minimal usage — stream synthetic ticks through incremental VWAP:
+
+```python
+from realtime_quant_risk_engine import simulator
+from realtime_quant_risk_engine.online_stats import IncrementalVWAP
+
+ticks = simulator.simulate_ticks(1_000, seed=20261227)  # synthetic
+vwap = IncrementalVWAP()
+for tick in ticks:
+    vwap.update(tick.price, tick.volume)
+print(f"ticks={len(ticks)} VWAP={vwap.value:.4f}")
+```
+
+```text
+ticks=1000 VWAP=98.8917
+```
 
 ## Abstract
 
@@ -27,45 +55,38 @@ historical simulation produces 205 exceedances against 195 expected at
 the 99% level (Kupiec p = 0.48) where a normal parametric model
 produces 361 (p ≈ 10⁻²⁶); and the full per-tick stack processes about
 26,000 ticks per second in CPython (median per-tick latency 32.8 µs on
-the development machine). All data are synthetic and labeled as such;
-no market data are used anywhere in this repository.
+the development machine).
 
 ## Contribution
 
 - **Streaming-first design.** Every estimator keeps constant state and
-  updates in O(1): Welford mean/variance, incremental VWAP and
-  time-weighted TWAP, RiskMetrics EWMA volatility, and realized /
-  bipower variation with an online jump-variation decomposition.
+  updates in O(1): Welford mean/variance, incremental VWAP/TWAP,
+  RiskMetrics EWMA volatility, realized / bipower variation with an
+  online jump-variation decomposition.
 - **Honest estimator comparison.** The simulation keeps the true
   time-varying beta, so hedge-ratio RMSE is measured, not asserted.
   Kalman process noise is selected by innovation log-likelihood on a
-  training segment only — never by peeking at the true beta — and
-  scored on a later segment against four rolling-OLS windows.
-- **Backtest discipline.** The VaR engine scores each return against
-  the forecast committed before seeing it, then updates. The
-  parametric-versus-FHS contrast on fat-tailed, volatility-clustered
-  returns is reported with Kupiec proportion-of-failures tests,
-  including the parametric model's decisive rejection.
+  training segment only, then scored later against four rolling-OLS
+  windows.
+- **Backtest discipline.** Each return is scored against the VaR
+  forecast committed before seeing it, then absorbed. Parametric
+  versus FHS results carry Kupiec tests, including the parametric
+  model's decisive rejection.
 - **Execution with a cross-check.** Almgren–Chriss trajectories are
-  verified against SLSQP minimization of the identical objective, and
-  simulated implementation shortfall (common random numbers across
-  schedules) is checked against the analytic mean and variance.
-- **Measured latency.** Per-tick latency percentiles are timed with
-  `time.perf_counter_ns` around the full processing stack, not quoted
-  from asymptotics. Two production-style optimizations are documented
-  in code: cached normal-quantile constants and periodic refresh of
-  the FHS tail quantile.
+  verified against SLSQP minimization of the same objective; simulated
+  shortfall (common random numbers) is checked against analytic
+  moments.
+- **Measured latency.** Per-tick percentiles are timed with
+  `time.perf_counter_ns` around the full stack; cached normal-quantile
+  constants and periodic FHS tail refresh are documented in code.
 
 ## Provenance
 
-New independent project, December 2026. All series are seeded synthetic
-data generated inside this repository (`seed = 20261227` for headline
-results): geometric Brownian motion with jumps and U-shaped intraday
-seasonality for ticks, a GARCH(1,1) Student-t process for the VaR
-backtest, and a known drifting-beta factor model for the hedge-ratio
-study. No market, employer, client, or third-party data are used, and
-no paid APIs or services are required. Results below come from running
-`scripts/run_all.py` on 2026-12-27 and are stored in
+New independent project, December 2026; headline results use
+`seed = 20261227`: geometric Brownian motion with jumps and U-shaped
+seasonality for ticks, GARCH(1,1) Student-t returns for the VaR backtest,
+and a known drifting-beta factor model for the hedge-ratio study. Results
+below come from `scripts/run_all.py` on 2026-12-27 and are stored in
 [`results/summary.json`](results/summary.json).
 
 ## Methods
@@ -179,9 +200,8 @@ q_slope = 3×10⁻⁹ (innovation log-likelihood 12,787.9, the grid maximum).
 
 ![Kalman beta tracking](figures/kalman_beta.svg)
 
-*Figure 1. True beta path (simulation) versus Kalman filter and
-100-observation rolling OLS estimates. The OLS estimate lags every
-turn; the slope state lets the filter anticipate drift.*
+*Figure 1. True beta (simulation) versus Kalman and 100-observation
+rolling OLS estimates; OLS lags every turn.*
 
 ### Intraday 99% VaR backtest (19,500 scored forecasts, 195 expected exceedances)
 
@@ -200,8 +220,7 @@ shape and is not rejected. At the end of the sample (EWMA volatility
 ![VaR backtest](figures/var_backtest.svg)
 
 *Figure 2. One-step-ahead 99% VaR forecasts against realized losses,
-with FHS exceedances marked. Both forecasts widen in volatility
-clusters; only the FHS level matches the tail.*
+with FHS exceedances marked; only the FHS level matches the tail.*
 
 ### Optimal execution
 
@@ -237,9 +256,8 @@ than hidden.
 
 ![Execution trajectories and frontier](figures/execution.svg)
 
-*Figure 3. Left: Almgren–Chriss remaining-inventory trajectories by
-risk aversion (λ=0 is TWAP). Right: the expected-shortfall /
-shortfall-volatility efficient frontier.*
+*Figure 3. Left: Almgren–Chriss trajectories by risk aversion (λ=0 is
+TWAP). Right: expected-shortfall / shortfall-volatility frontier.*
 
 ### Latency benchmark (200,000 ticks, development machine)
 
@@ -249,66 +267,50 @@ shortfall-volatility efficient frontier.*
 | Per-tick latency p50 / p95 / p99 | 32.8 µs / 47.8 µs / 146.2 µs |
 | Mean per-tick latency | 38.9 µs |
 
-These are CPython numbers on one machine, useful as an order of
-magnitude for a Python streaming layer, not as a hardware claim.
+These are CPython numbers on one machine — an order of magnitude for a
+Python streaming layer, not a hardware claim.
 
 ## Reproducibility
 
-```bash
-pip install -r requirements.txt
-python scripts/run_all.py     # regenerates results/ and figures/
-python -m pytest tests -q     # 45 tests
-```
-
-`run_all.py` is the single reproduction command: it regenerates every
-number, CSV, and figure in this README from the fixed seed. The test
-suite (45 tests) covers analytic cases — Almgren–Chriss trades summing
-to X, the risk-neutral limit equal to TWAP, Kalman recovery of a
+The Quickstart above is the reproduction path: `run_all.py` regenerates
+every number, CSV, and figure from the fixed seed (latency will differ
+by machine). The 45 tests cover analytic cases — Almgren–Chriss trades
+summing to X, the risk-neutral limit equal to TWAP, Kalman recovery of a
 constant beta, incremental VWAP equal to batch VWAP, bipower variation
-below realized variance under jumps, Kupiec statistics at known
-values, ES ≥ VaR, and simulated shortfall matching analytic moments.
+below realized variance under jumps, Kupiec statistics at known values,
+ES ≥ VaR, and simulated shortfall matching analytic moments.
 
 ## Repository layout
 
 ```
-src/realtime_quant_risk_engine/
-  simulator.py       seeded tick / order-book / factor / GARCH simulation
-  microstructure.py  microprice, imbalance, walk-the-book, Kyle lambda
-  online_stats.py    Welford, VWAP/TWAP, EWMA vol, realized/bipower var
-  kalman.py          local-linear-trend beta filter, rolling OLS, RMSE
-  risk.py            parametric & FHS VaR/ES, streaming engine, Kupiec test
-  execution.py       Almgren-Chriss closed form, numeric check, shortfall sim
-  benchmark.py       per-tick latency / throughput of the full stack
-scripts/run_all.py   one-command reproduction
-tests/               pytest suite (45 tests)
-results/             summary.json + CSV tables from the headline run
-figures/             figures generated by run_all.py
+src/realtime_quant_risk_engine/  simulator, microstructure, online_stats,
+                                 kalman, risk, execution, benchmark
+scripts/run_all.py               one-command reproduction
+tests/                           pytest suite (45 tests)
+results/  figures/               headline-run tables and figures
 ```
 
 ## Limitations
 
 - **Synthetic data only.** The simulator is a controlled test bed with
-  known ground truth, not a calibration to any real instrument or
-  venue. Estimator rankings (Kalman over rolling OLS, FHS over
-  parametric) are demonstrated under the simulated dynamics — smooth
-  beta drift, GARCH clustering, Student-t tails — and would need
-  re-validation on real data before any production use.
-- **No live feed or venue connectivity.** Ticks are generated in
-  process; there is no exchange protocol, network stack, or order
-  routing. Latency figures therefore exclude I/O and are
-  machine-dependent CPython measurements.
-- **Impact parameters are illustrative.** η, γ, and ε are chosen to
-  produce realistic shortfall magnitudes, not estimated from execution
-  data. The Almgren–Chriss model itself assumes linear impact and
-  arithmetic Brownian prices; real impact is nonlinear, transient,
-  and state-dependent.
-- **Single-asset risk.** VaR/ES are for one position with no portfolio
-  aggregation, liquidity horizon adjustment, or margin model. The
-  Kupiec test checks unconditional coverage only; exceedance
-  independence (Christoffersen) is not tested.
+  known ground truth, not a calibration to any real instrument or venue.
+  Estimator rankings (Kalman over rolling OLS, FHS over parametric) hold
+  under the simulated dynamics — smooth beta drift, GARCH clustering,
+  Student-t tails — and need re-validation on real data before production.
+- **No live feed or venue connectivity.** Ticks are generated in process;
+  there is no exchange protocol, network stack, or order routing. Latency
+  figures exclude I/O and are machine-dependent CPython measurements.
+- **Impact parameters are illustrative.** η, γ, and ε produce realistic
+  shortfall magnitudes but are not estimated from execution data. The
+  Almgren–Chriss model assumes linear impact and arithmetic Brownian
+  prices; real impact is nonlinear, transient, and state-dependent.
+- **Single-asset risk.** VaR/ES cover one position, with no portfolio
+  aggregation, liquidity horizon adjustment, or margin model. Kupiec
+  checks unconditional coverage only; exceedance independence
+  (Christoffersen) is not tested.
 - **Known observation noise.** The Kalman filter is given the true
-  idiosyncratic variance; in practice R (and Q) must be estimated,
-  which adds a layer of uncertainty the RMSE figures do not reflect.
+  idiosyncratic variance; in practice R (and Q) must be estimated, adding
+  uncertainty the RMSE figures do not reflect.
 
 ## References
 
@@ -318,8 +320,7 @@ figures/             figures generated by run_all.py
   variation with stochastic volatility and jumps. *Journal of
   Financial Econometrics*, 2(1), 1–37.
 - Barone-Adesi, G., Giannopoulos, K., & Vosper, L. (1999). VaR without
-  correlations for portfolios of derivative securities. *Journal of
-  Futures Markets*, 19(5), 583–602.
+  correlations for portfolios of derivative securities. *J. Futures Markets*, 19(5), 583–602.
 - Kalman, R. E. (1960). A new approach to linear filtering and
   prediction problems. *Journal of Basic Engineering*, 82(1), 35–45.
 - Kupiec, P. H. (1995). Techniques for verifying the accuracy of risk
@@ -329,11 +330,10 @@ figures/             figures generated by run_all.py
 - J.P. Morgan / Reuters (1996). *RiskMetrics — Technical Document*
   (4th ed.). EWMA volatility forecasting.
 - Andersen, T. G., Bollerslev, T., Diebold, F. X., & Labys, P. (2001).
-  The distribution of realized exchange rate volatility. *Journal of
-  the American Statistical Association*, 96(453), 42–55.
+  The distribution of realized exchange rate volatility. *Journal of the
+  American Statistical Association*, 96(453), 42–55.
 - Durbin, J., & Koopman, S. J. (2012). *Time Series Analysis by State
-  Space Methods* (2nd ed.). Oxford University Press. Local linear
-  trend models and innovation likelihood.
+  Space Methods* (2nd ed.). Oxford University Press.
 
 ## Citation
 

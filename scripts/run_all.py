@@ -1,6 +1,7 @@
 """One-command reproduction of every number in the README.
 
-Usage:  python scripts/run_all.py
+Usage (after ``pip install -e ".[figures]"``):
+    python scripts/run_all.py
 
 Writes results/summary.json, CSV tables under results/, and figures
 under figures/. All data are seeded synthetic series generated inside
@@ -11,20 +12,18 @@ from __future__ import annotations
 
 import csv
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from realtime_quant_risk_engine import execution, kalman, risk, simulator  # noqa: E402
-from realtime_quant_risk_engine.benchmark import run_benchmark  # noqa: E402
-from realtime_quant_risk_engine.microstructure import (  # noqa: E402
+from realtime_quant_risk_engine import execution, kalman, risk, simulator
+from realtime_quant_risk_engine.benchmark import run_benchmark
+from realtime_quant_risk_engine.microstructure import (
     depth_weighted_mid, microprice, order_book_imbalance, walk_the_book)
-from realtime_quant_risk_engine.online_stats import (  # noqa: E402
+from realtime_quant_risk_engine.online_stats import (
     EWMAVolatility, IncrementalTWAP, IncrementalVWAP, RealizedVolatilityTracker)
+
+ROOT = Path(__file__).resolve().parents[1]
 
 SEED = 20261227
 RESULTS = ROOT / "results"
